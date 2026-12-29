@@ -14,7 +14,8 @@ function watchData(): Plugin {
       const text = readFileSync(DATA_PATH, 'utf8')
       const data = load()
       const errors: string[] = []
-      const banned = text.match(/정품\s*(보장|좌표)/)
+      // 단정 표현과 품번 노출 차단 (링크 문자열은 제외)
+      const banned = text.replace(/"url":.*/g, '').match(/정품\s*(보장|좌표)|SNKL?\w*\d+|SNKL|F-?91W|MDV-?\d+|2784/i)
       if (banned) errors.push(`금지 표현 "${banned[0]}" 이 들어 있음`)
       const ranges = data.priceRanges.map((r: { label: string }) => r.label)
       const seen = new Set<number>()

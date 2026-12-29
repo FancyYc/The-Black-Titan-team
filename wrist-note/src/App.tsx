@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { EpisodeCard } from './components/EpisodeCard'
+import { EpisodeSheet } from './components/EpisodeSheet'
 import { Header, INSTAGRAM_URL } from './components/Header'
 import { PriceFilter } from './components/PriceFilter'
-import { resolveDeepLink, site } from './data'
+import { DISCLOSURE, PRICE_NOTE, resolveDeepLink, site, type Episode } from './data'
 
 const ALL = '전체'
 const deepLink = resolveDeepLink(window.location.search)
@@ -14,12 +15,12 @@ const options = [ALL, ...site.priceRanges.map((r) => r.label)].map((label) => ({
 
 export default function App() {
   const [filter, setFilter] = useState(ALL)
-  const [openSlugs, setOpenSlugs] = useState<string[]>(deepLink.episode ? [deepLink.episode.slug] : [])
-
+  const [active, setActive] = useState<Episode | null>(deepLink.episode ?? null)
   const mainRef = useRef<HTMLElement>(null)
 
+  // 시트를 닫았을 때 해당 카드가 보이도록 미리 이동
   useEffect(() => {
-    if (deepLink.episode) document.getElementById(deepLink.episode.slug)?.scrollIntoView()
+    if (deepLink.episode) document.getElementById(deepLink.episode.slug)?.scrollIntoView({ block: 'nearest' })
   }, [])
 
   const visible = site.episodes.filter((e) => filter === ALL || e.priceRange === filter)
@@ -32,54 +33,52 @@ export default function App() {
     if (main && main.getBoundingClientRect().top < 0) main.scrollIntoView()
   }
 
-  const toggle = (slug: string) =>
-    setOpenSlugs((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]))
-
   return (
     <>
-      <div className="mx-auto max-w-[480px] lg:grid lg:max-w-[840px] lg:grid-cols-[264px_480px] lg:justify-between">
+      <div className="mx-auto max-w-[480px] lg:max-w-[960px]">
         <Header />
-        <div className="mt-4 lg:mt-14">
-          <main ref={mainRef}>
-            <PriceFilter options={options} value={filter} onChange={changeFilter} />
-            {deepLink.missed && (
-              <p className="px-5 pt-5 text-sm text-muted lg:px-0">
-                ‘{deepLink.missed}’ 노트는 아직 없음 · 올라온 것부터 보기
+        <main ref={mainRef}>
+          <PriceFilter options={options} value={filter} onChange={changeFilter} />
+          {deepLink.missed && (
+            <p className="px-4 pt-4 text-sm text-muted lg:px-0">
+              ‘{deepLink.missed}’ 노트는 아직 없음 · 올라온 것부터 보기
+            </p>
+          )}
+          <div key={filter} className="min-h-[50svh] animate-settle px-4 pt-3 lg:px-0 lg:pt-6">
+            {visible.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
+                {visible.map((e) => (
+                  <EpisodeCard key={e.slug} episode={e} onOpen={() => setActive(e)} />
+                ))}
+              </div>
+            ) : (
+              <p className="py-20 text-center font-serif leading-relaxed">
+                {emptyText} ·{' '}
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center underline decoration-line underline-offset-4 hover:decoration-ink"
+                >
+                  팔로우하고 먼저 보기
+                </a>
               </p>
             )}
-            <div key={filter} className="min-h-[60svh] animate-settle">
-              {visible.map((e) => (
-                <EpisodeCard key={e.slug} episode={e} open={openSlugs.includes(e.slug)} onToggle={() => toggle(e.slug)} />
-              ))}
-              {visible.length === 0 && (
-                <p className="px-5 py-20 text-center font-serif leading-relaxed lg:px-0">
-                  {emptyText} ·{' '}
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center underline decoration-line underline-offset-4 hover:decoration-ink"
-                  >
-                    팔로우하고 먼저 보기
-                  </a>
-                </p>
-              )}
-            </div>
-          </main>
-          <footer className="px-5 py-8 text-[0.8125rem] leading-relaxed text-muted lg:px-0">
-            <p>가격과 재고는 링크 이동 시점에 따라 달라질 수 있습니다</p>
-          </footer>
-        </div>
+          </div>
+        </main>
+        <footer className="px-4 py-6 text-xs leading-relaxed text-muted lg:px-0">
+          <p>{PRICE_NOTE}</p>
+        </footer>
       </div>
 
       <aside
         aria-label="광고 고지"
-        className="fixed inset-x-0 bottom-0 z-20 flex h-(--notice-h) items-center justify-center border-t border-line bg-surface px-5 pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-20 flex h-(--notice-h) items-center justify-center border-t border-line bg-card px-5 pb-[env(safe-area-inset-bottom)]"
       >
-        <p className="text-center text-xs leading-[1.125rem] text-balance">
-          이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다
-        </p>
+        <p className="text-center text-xs leading-[1.125rem] text-balance">{DISCLOSURE}</p>
       </aside>
+
+      {active && <EpisodeSheet key={active.slug} episode={active} onClosed={() => setActive(null)} />}
     </>
   )
 }
