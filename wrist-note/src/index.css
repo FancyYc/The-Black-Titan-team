@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f4f1ea;
+  --color-surface: #ebe6dc;
+  --color-line: #d6d1c6;
+  --color-ink: #1a1a1a;
+  --color-muted: #66625b;
+  --color-red: #d63b43;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-serif: 'Noto Serif KR Variable', 'Noto Serif KR', 'AppleMyungjo', serif;
+  --animate-settle: settle 260ms ease-out;
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+/* 종이 결: 아주 옅은 노이즈 타일 */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 하단 고정 고지 높이: 좁은 화면 2줄, 넓은 화면 1줄 */
+  --notice-h: calc(3.25rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --notice-h: calc(2.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@utility bg-grain {
+  background: var(--color-paper) var(--grain);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper) var(--grain);
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    padding-bottom: var(--notice-h);
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "siteUrl": "",
+  "priceRanges": [
+    { "label": "~10만" },
+    { "label": "20~50만" },
+    { "label": "50~100만", "emptyText": "곧 올라올 고단가 노트" },
+    { "label": "100~300만", "emptyText": "곧 올라올 고단가 노트" }
+  ],
+  "checklist": [
+    "로켓배송 상품인지 먼저 확인",
+    "판매자 이름과 사업자 정보 확인",
+    "병행수입·해외직구 여부와 최근 리뷰 확인"
+  ],
+  "episodes": [
+    {
+      "ep": 1,
+      "slug": "ep01",
+      "keyword": "세이코",
+      "priceRange": "20~50만",
+      "priceLabel": "20만 원대",
+      "title": "입문 오토매틱 · 블랙 다이얼 메탈줄",
+      "image": "",
+      "features": [
+        "건전지 없이 손목 움직임으로 태엽이 감김",
+        "블랙 다이얼에 메탈줄이라 코디를 덜 탐",
+        "기계식 시계 첫 입문으로 보기 좋은 가격대임"
+      ],
+      "specs": [
+        { "label": "사이즈", "value": "" },
+        { "label": "두께", "value": "" },
+        { "label": "무브먼트", "value": "오토매틱" },
+        { "label": "방수", "value": "" }
+      ],
+      "weaknesses": [
+        "쿼츠보다 시간 오차가 큼",
+        "며칠 안 차면 멈춰서 시간을 다시 맞춰야 함"
+      ],
+      "url": "https://link.coupang.com/a/jQ2I6D1uz6",
+      "status": "published"
+    },
+    {
+      "ep": 2,
+      "slug": "ep02",
+      "keyword": "카시오",
+      "priceRange": "~10만",
+      "priceLabel": "2만 원대",
+      "title": "오바마도 찬 전설의 디지털 · 로켓배송",
+      "image": "",
+      "features": [
+        "2만 원대라 막 차도 부담이 적음",
+        "숫자로 바로 읽혀서 시간 확인이 빠름",
+        "로켓배송이라 받아보기까지 짧음"
+      ],
+      "specs": [
+        { "label": "사이즈", "value": "" },
+        { "label": "두께", "value": "" },
+        { "label": "무브먼트", "value": "디지털 쿼츠" },
+        { "label": "방수", "value": "" }
+      ],
+      "weaknesses": [
+        "캐주얼한 인상이라 정장에는 튈 수 있음",
+        "바늘 시계 특유의 클래식한 맛은 없음"
+      ],
+      "url": "https://link.coupang.com/a/jQ2MleKtAO",
+      "status": "published"
+    },
+    {
+      "ep": 3,
+      "slug": "ep03",
+      "keyword": "다이버",
+      "priceRange": "~10만",
+      "priceLabel": "10만 원대",
+      "title": "베젤이 한쪽으로만 도는 다이버 쿼츠",
+      "image": "",
+      "features": [
+        "베젤이 한쪽으로만 돌아 경과 시간을 잴 때 안전함",
+        "잘못 건드려도 남은 시간이 늘어나 보이지 않는 구조임",
+        "쿼츠라 매번 시간 맞출 일이 적음"
+      ],
+      "specs": [
+        { "label": "사이즈", "value": "" },
+        { "label": "두께", "value": "" },
+        { "label": "무브먼트", "value": "쿼츠" },
+        { "label": "방수", "value": "" }
+      ],
+      "weaknesses": [
+        "다이버 스타일은 케이스가 큰 편이라 얇은 손목엔 부담일 수 있음",
+        "몇 년마다 건전지를 갈아야 함"
+      ],
+      "url": "",
+      "status": "draft"
+    }
+  ]
+}

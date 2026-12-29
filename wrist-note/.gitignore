@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+# 상위 폴더에서 data/ 를 무시하더라도 데이터 파일은 반드시 포함
+!data/
+!data/watches.json
