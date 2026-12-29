@@ -44,7 +44,7 @@ export default function App() {
             <PriceFilter options={options} value={filter} onChange={changeFilter} />
             {deepLink.missed && (
               <p className="px-5 pt-5 text-sm text-muted lg:px-0">
-                ‘{deepLink.missed}’ 노트는 아직 없음 · 지금 있는 노트부터 보기
+                ‘{deepLink.missed}’ 노트는 아직 없음 · 올라온 것부터 보기
               </p>
             )}
             <div key={filter} className="min-h-[60svh] animate-settle">

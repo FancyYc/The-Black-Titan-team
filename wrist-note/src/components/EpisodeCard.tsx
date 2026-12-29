@@ -59,7 +59,7 @@ export function EpisodeCard({ episode: e, open, onToggle }: Props) {
         </ul>
 
         <p aria-hidden="true" className="mt-4 text-sm font-medium underline decoration-line underline-offset-4 group-hover:decoration-ink">
-          {open ? '접기' : '스펙과 약점 보기'}
+          {open ? '접기' : '스펙·약점 보기'}
         </p>
       </div>
 
