@@ -23,11 +23,11 @@ export function PriceFilter({ options, value, onChange }: Props) {
               e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
             }}
             className={`relative min-h-11 min-w-11 shrink-0 cursor-pointer px-1.5 text-[0.8125rem] whitespace-nowrap min-[375px]:px-2 transition-colors -outline-offset-2 after:absolute after:inset-x-1.5 min-[375px]:after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-red after:transition-opacity lg:text-[0.9375rem] ${
-              active ? 'font-semibold text-ink after:opacity-100' : 'text-muted after:opacity-0 hover:text-ink'
+              active ? 'font-medium text-ink after:opacity-100' : 'text-muted after:opacity-0 hover:text-ink'
             }`}
           >
             {label}
-            <span className="ml-0.5 text-[0.6875rem] font-normal text-muted tabular-nums">
+            <span className="ml-0.5 text-[0.6875rem] font-normal tracking-small text-muted tabular-nums">
               {count}
               <span className="sr-only">개</span>
             </span>

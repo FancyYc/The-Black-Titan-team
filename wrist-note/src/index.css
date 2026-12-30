@@ -5,19 +5,21 @@
   --color-card: #faf8f4;
   --color-line: #e0dbd0;
   --color-matte: #24221f;
+  --color-matte-raised: #302d29;
   --color-ink: #1a1a1a;
   --color-muted: #66625b;
   --color-red: #d63b43;
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-serif: 'Noto Serif KR Variable', 'Noto Serif KR', 'AppleMyungjo', serif;
-  --animate-settle: settle 260ms ease-out;
+  --font-serif: 'Gowun Batang', 'AppleMyungjo', 'Batang', serif;
 
-  @keyframes settle {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
+  /* 자간: 글자가 클수록 더 좁히고, 작은 글자는 건드리지 않음 */
+  --tracking-display: -0.045em;
+  --tracking-title: -0.035em;
+  --tracking-figure: -0.03em;
+  --tracking-body: -0.014em;
+  --tracking-small: 0em;
+
+  --animate-swap: fade-in 200ms ease-out;
 
   --animate-sheet-in: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
   --animate-sheet-out: sheet-in 220ms ease-in reverse forwards;
@@ -55,6 +57,10 @@
   body {
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-kerning: normal;
+    letter-spacing: var(--tracking-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     word-break: keep-all;
     overflow-wrap: break-word;
     padding-bottom: var(--notice-h);
@@ -79,6 +85,13 @@
     from {
       opacity: 0;
     }
+  }
+
+  /* 고운바탕은 Regular 한 굵기만 쓰고, 넓은 띄어쓰기를 자간에 맞춰 당김 */
+  .font-serif {
+    font-weight: 400;
+    font-synthesis: none;
+    word-spacing: -0.03em;
   }
 
   button,

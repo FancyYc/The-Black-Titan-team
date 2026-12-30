@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DISCLOSURE, epId, PRICE_NOTE, site, type Episode } from '../data'
+import { readSize, SIZE_LABELS } from '../size'
+import { SizeCompare } from './SizeCompare'
+import { Title } from './Title'
 
 const CLOSE_MS = 220
 
@@ -13,6 +16,9 @@ export function EpisodeSheet({ episode: e, onClosed }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [closing, setClosing] = useState(false)
+  const size = readSize(e)
+  // 케이스와 두께는 크기 비교에 이미 나오므로 표에서는 뺌
+  const specs = e.specs.filter((s) => s.value && !(size && SIZE_LABELS.includes(s.label)))
   const linkReady = e.status === 'published' && e.url !== ''
 
   useEffect(() => {
@@ -47,18 +53,18 @@ export function EpisodeSheet({ episode: e, onClosed }: Props) {
     >
       <header className="flex items-start justify-between gap-3 border-b border-line pt-4 pb-3.5 pl-5">
         <div>
-          <p className="text-[0.8125rem] text-muted">
-            <span className="font-serif font-semibold text-ink">EP.{epId(e.ep)}</span> · {e.keyword}
+          <p className="text-[0.8125rem] tracking-small text-muted">
+            <span className="font-serif text-sm text-ink">EP.{epId(e.ep)}</span> · {e.keyword}
           </p>
           <h2
             id="sheet-title"
             ref={titleRef}
             tabIndex={-1}
-            className="mt-1 font-serif text-xl leading-snug font-semibold tracking-tight text-pretty outline-none"
+            className="mt-1 font-serif text-[1.5625rem] leading-[1.35] tracking-display text-pretty outline-none"
           >
-            {e.title}
+            <Title text={e.title} />
           </h2>
-          <p className="mt-1 font-semibold">{e.priceLabel}</p>
+          <p className="mt-1.5 text-[1.0625rem] font-medium tracking-figure">{e.priceLabel}</p>
         </div>
         <button
           type="button"
@@ -72,16 +78,20 @@ export function EpisodeSheet({ episode: e, onClosed }: Props) {
       <div className="min-h-0 grow space-y-6 overflow-y-auto overscroll-contain px-5 py-5 text-[0.9375rem] leading-relaxed">
         <Lines items={e.pros} />
 
+        {size && (
+          <Section title="500원 동전 옆에 두면">
+            <SizeCompare size={size} />
+          </Section>
+        )}
+
         <Section title="상세 스펙">
           <dl className="grid grid-cols-2 gap-x-5">
-            {e.specs
-              .filter((s) => s.value)
-              .map((s) => (
-                <div key={s.label} className="border-t border-line py-2">
-                  <dt className="text-xs text-muted">{s.label}</dt>
-                  <dd className="leading-snug">{s.value}</dd>
-                </div>
-              ))}
+            {specs.map((s) => (
+              <div key={s.label} className="border-t border-line py-2">
+                <dt className="text-xs tracking-small text-muted">{s.label}</dt>
+                <dd className="leading-snug">{s.value}</dd>
+              </div>
+            ))}
           </dl>
         </Section>
 
@@ -121,8 +131,8 @@ export function EpisodeSheet({ episode: e, onClosed }: Props) {
           </button>
         )}
         {/* 시트가 하단 고정 고지를 가리므로 버튼 바로 아래에 같은 고지를 둠 */}
-        <p className="mt-2.5 text-center text-xs leading-[1.125rem] text-balance">{DISCLOSURE}</p>
-        <p className="mt-0.5 text-center text-[0.6875rem] leading-[1.125rem] text-muted">{PRICE_NOTE}</p>
+        <p className="mt-2.5 text-center text-xs tracking-small leading-[1.125rem] text-balance">{DISCLOSURE}</p>
+        <p className="mt-0.5 text-center text-[0.6875rem] tracking-small leading-[1.125rem] text-muted">{PRICE_NOTE}</p>
       </footer>
     </dialog>
   )
@@ -143,7 +153,7 @@ function Lines({ items }: { items: string[] }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 font-semibold">{title}</h3>
+      <h3 className="mb-2.5 text-base font-semibold">{title}</h3>
       {children}
     </section>
   )
