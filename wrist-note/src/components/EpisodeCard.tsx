@@ -1,14 +1,17 @@
 import { useState } from 'react'
-import { epId, type Episode } from '../data'
+import { epId, imageUrl, type Episode } from '../data'
 import { readSize } from '../size'
 import { Title } from './Title'
 
 interface Props {
   episode: Episode
   onOpen: () => void
+  compared: boolean
+  compareFull: boolean
+  onCompare: () => void
 }
 
-export function EpisodeCard({ episode: e, onOpen }: Props) {
+export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompare }: Props) {
   const [loaded, setLoaded] = useState(false)
   const size = readSize(e)
   const [amount, unit] = e.priceLabel.split(' ')
@@ -16,7 +19,7 @@ export function EpisodeCard({ episode: e, onOpen }: Props) {
   return (
     <article
       id={e.slug}
-      className="group relative flex scroll-mt-14 flex-col overflow-hidden rounded-[2px] bg-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+      className="group relative flex scroll-mt-14 flex-col overflow-hidden rounded-[2px] bg-card has-[h2_:focus-visible]:outline-2 has-[h2_:focus-visible]:outline-offset-2 has-[h2_:focus-visible]:outline-ink"
     >
       {/* 사진이 없을 때는 매트한 프레임에 실측 비율의 케이스 윤곽만 톤온톤으로 보임 */}
       <div className="relative aspect-[4/5] overflow-hidden bg-matte [container-type:inline-size]">
@@ -33,7 +36,7 @@ export function EpisodeCard({ episode: e, onOpen }: Props) {
         )}
         {e.image && (
           <img
-            src={import.meta.env.BASE_URL + e.image.replace(/^\/+/, '')}
+            src={imageUrl(e.image)}
             alt={loaded ? `${e.keyword} 시계 사진` : ''}
             decoding="async"
             onLoad={() => setLoaded(true)}
@@ -50,7 +53,7 @@ export function EpisodeCard({ episode: e, onOpen }: Props) {
         </p>
       </div>
 
-      <div className="flex grow flex-col px-2 pt-1.5 pb-2">
+      <div className="flex grow flex-col px-2 pt-1.5">
         <h2 className="font-serif text-[1.0625rem] leading-[1.35] tracking-title text-pretty lg:text-xl">
           {/* 버튼의 가상 요소가 카드 전체를 덮어 어디를 눌러도 열림 */}
           <button
@@ -62,9 +65,29 @@ export function EpisodeCard({ episode: e, onOpen }: Props) {
             <Title text={e.title} />
           </button>
         </h2>
-        <p aria-hidden="true" className="mt-auto pt-2 text-xs tracking-small text-muted">
-          <span className="underline decoration-line underline-offset-4 group-hover:text-ink group-hover:decoration-ink">보기</span>
-        </p>
+        <div className="mt-auto flex items-center justify-between text-xs tracking-small text-muted">
+          <span aria-hidden="true" className="underline decoration-line underline-offset-4 group-hover:text-ink group-hover:decoration-ink">
+            보기
+          </span>
+          {/* 카드 전체를 덮는 버튼보다 위에 두어 따로 눌리게 함 */}
+          <button
+            type="button"
+            aria-pressed={compared}
+            aria-label={`${e.keyword} 비교에 담기`}
+            disabled={!compared && compareFull}
+            onClick={onCompare}
+            className="relative z-1 -mr-2 flex min-h-11 cursor-pointer items-center gap-1.5 px-2 -outline-offset-4 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span className={`grid size-3.5 place-items-center border border-ink ${compared ? 'bg-ink' : ''}`}>
+              {compared && (
+                <svg viewBox="0 0 10 8" aria-hidden="true" className="w-2 stroke-card" fill="none" strokeWidth="1.75">
+                  <path d="m1 4 2.8 2.8L9 1" />
+                </svg>
+              )}
+            </span>
+            <span className={compared ? 'text-ink' : ''}>비교</span>
+          </button>
+        </div>
       </div>
     </article>
   )

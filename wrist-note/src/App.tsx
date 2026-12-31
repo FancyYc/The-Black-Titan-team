@@ -1,22 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
+import { CompareBar } from './components/CompareBar'
+import { CompareSheet } from './components/CompareSheet'
 import { EpisodeCard } from './components/EpisodeCard'
 import { EpisodeSheet } from './components/EpisodeSheet'
 import { Header, INSTAGRAM_URL } from './components/Header'
 import { PriceFilter } from './components/PriceFilter'
-import { DISCLOSURE, PRICE_NOTE, resolveDeepLink, site, type Episode } from './data'
+import { Toolbar } from './components/Toolbar'
+import {
+  DISCLOSURE,
+  MAX_COMPARE,
+  PRICE_NOTE,
+  resolveDeepLink,
+  searchEpisodes,
+  site,
+  SORTS,
+  type Episode,
+  type SortKey,
+} from './data'
 
 const ALL = '전체'
 const deepLink = resolveDeepLink(window.location.search)
-
-const options = [ALL, ...site.priceRanges.map((r) => r.label)].map((label) => ({
-  label,
-  count: site.episodes.filter((e) => label === ALL || e.priceRange === label).length,
-}))
 
 export default function App() {
   const [filter, setFilter] = useState(ALL)
   const [active, setActive] = useState<Episode | null>(deepLink.episode ?? null)
   const [filtered, setFiltered] = useState(false)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<SortKey>('note')
+  const [compared, setCompared] = useState<Episode[]>([])
+  const [comparing, setComparing] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
 
   // 시트를 닫았을 때 해당 카드가 보이도록 미리 이동
@@ -24,7 +36,14 @@ export default function App() {
     if (deepLink.episode) document.getElementById(deepLink.episode.slug)?.scrollIntoView({ block: 'nearest' })
   }, [])
 
-  const visible = site.episodes.filter((e) => filter === ALL || e.priceRange === filter)
+  const inRange = (label: string) => (e: Episode) => label === ALL || e.priceRange === label
+  const found = searchEpisodes(query)
+  const options = [ALL, ...site.priceRanges.map((r) => r.label)].map((label) => ({
+    label,
+    count: found.filter(inRange(label)).length,
+  }))
+  const visible = found.filter(inRange(filter)).sort(SORTS[sort].compare)
+  const searching = query.trim() !== ''
   const emptyText = site.priceRanges.find((r) => r.label === filter)?.emptyText ?? '곧 올라올 노트'
 
   const changeFilter = (label: string) => {
@@ -35,10 +54,14 @@ export default function App() {
     if (main && main.getBoundingClientRect().top < 0) main.scrollIntoView()
   }
 
+  const toggleCompare = (e: Episode) =>
+    setCompared((prev) => (prev.includes(e) ? prev.filter((x) => x !== e) : [...prev, e].slice(0, MAX_COMPARE)))
+
   return (
     <>
-      <div className="mx-auto max-w-[480px] lg:max-w-[960px]">
+      <div className={`mx-auto max-w-[480px] lg:max-w-[960px] ${compared.length ? 'pb-(--compare-h)' : ''}`}>
         <Header />
+        <Toolbar query={query} onQuery={setQuery} sort={sort} onSort={setSort} />
         <main ref={mainRef}>
           <PriceFilter options={options} value={filter} onChange={changeFilter} />
           {deepLink.missed && (
@@ -50,10 +73,17 @@ export default function App() {
             {visible.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
                 {visible.map((e) => (
-                  <EpisodeCard key={e.slug} episode={e} onOpen={() => setActive(e)} />
+                  <EpisodeCard
+                    key={e.slug}
+                    episode={e}
+                    onOpen={() => setActive(e)}
+                    compared={compared.includes(e)}
+                    compareFull={compared.length >= MAX_COMPARE}
+                    onCompare={() => toggleCompare(e)}
+                  />
                 ))}
                 {/* 모바일 2열에서 마지막 칸이 비면 팔로우 안내로 채움 */}
-                {visible.length % 2 === 1 && (
+                {!searching && visible.length % 2 === 1 && (
                   <p className="self-end px-2 pb-1 font-serif text-[1.0625rem] leading-[1.4] tracking-title lg:hidden">
                     곧 올라올 노트
                     <a
@@ -66,6 +96,22 @@ export default function App() {
                     </a>
                   </p>
                 )}
+              </div>
+            ) : searching ? (
+              <div className="py-16 text-center">
+                <p className="font-serif text-lg leading-relaxed tracking-title">
+                  ‘{query.trim().slice(0, 20)}’ 노트는 {found.length > 0 ? '이 가격대에 없음' : '아직 없음'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('')
+                    setFilter(ALL)
+                  }}
+                  className="mt-1 min-h-11 cursor-pointer px-3 text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
+                >
+                  전체 시계 보기
+                </button>
               </div>
             ) : (
               <p className="py-20 text-center font-serif text-lg leading-relaxed tracking-title">
@@ -94,6 +140,19 @@ export default function App() {
         <p className="text-center text-xs leading-[1.125rem] tracking-small text-balance">{DISCLOSURE}</p>
       </aside>
 
+      {compared.length > 0 && (
+        <CompareBar episodes={compared} onClear={() => setCompared([])} onCompare={() => setComparing(true)} />
+      )}
+      {comparing && (
+        <CompareSheet
+          episodes={compared}
+          onClosed={() => setComparing(false)}
+          onPick={(e) => {
+            setComparing(false)
+            setActive(e)
+          }}
+        />
+      )}
       {active && <EpisodeSheet key={active.slug} episode={active} onClosed={() => setActive(null)} />}
     </>
   )
