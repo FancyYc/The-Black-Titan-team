@@ -45,5 +45,6 @@ export default defineConfig({
   // 상대 경로라 Cloudflare Pages(루트)와 GitHub Pages(하위 경로) 모두 그대로 동작
   base: './',
   plugins: [watchData(), react(), tailwindcss()],
-  build: { assetsInlineLimit: 0 },
+  // 3D 모형(three)은 필요할 때만 따로 내려받는 조각이라 500kB 를 조금 넘음
+  build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 700 },
 })

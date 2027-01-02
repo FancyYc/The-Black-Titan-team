@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { epId, imageUrl, type Episode } from '../data'
 import { readSize } from '../size'
 import { Title } from './Title'
+import { WatchCanvas } from './WatchCanvas'
 
 interface Props {
   episode: Episode
@@ -12,16 +13,17 @@ interface Props {
 }
 
 export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompare }: Props) {
-  const [loaded, setLoaded] = useState(false)
+  const [photo, setPhoto] = useState<'loading' | 'ok' | 'none'>(e.image ? 'loading' : 'none')
+  const loaded = photo === 'ok'
   const size = readSize(e)
   const [amount, unit] = e.priceLabel.split(' ')
 
   return (
     <article
       id={e.slug}
-      className="group relative flex scroll-mt-14 flex-col overflow-hidden rounded-[2px] bg-card has-[h2_:focus-visible]:outline-2 has-[h2_:focus-visible]:outline-offset-2 has-[h2_:focus-visible]:outline-ink"
+      className="group relative flex w-full scroll-mt-14 flex-col overflow-hidden rounded-[2px] bg-card has-[h2_:focus-visible]:outline-2 has-[h2_:focus-visible]:outline-offset-2 has-[h2_:focus-visible]:outline-ink"
     >
-      {/* 사진이 없을 때는 매트한 프레임에 실측 비율의 케이스 윤곽만 톤온톤으로 보임 */}
+      {/* 사진이 없을 때는 매트한 프레임에 실측 비율의 윤곽, 그 위에 3D 모형이 얹힘 */}
       <div className="relative aspect-[4/5] overflow-hidden bg-matte [container-type:inline-size]">
         {size && !loaded && (
           <div
@@ -34,12 +36,14 @@ export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompa
             }}
           />
         )}
-        {e.image && (
+        {size && photo === 'none' && <WatchCanvas episode={e} />}
+        {e.image && photo !== 'none' && (
           <img
             src={imageUrl(e.image)}
             alt={loaded ? `${e.keyword} 시계 사진` : ''}
             decoding="async"
-            onLoad={() => setLoaded(true)}
+            onLoad={() => setPhoto('ok')}
+            onError={() => setPhoto('none')}
             className={`relative h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
           />
         )}

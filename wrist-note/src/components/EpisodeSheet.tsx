@@ -3,7 +3,7 @@ import { epId, imageUrl, site, type Episode } from '../data'
 import { readSize, SIZE_LABELS } from '../size'
 import { BottomSheet } from './BottomSheet'
 import { Notice } from './Notice'
-import { SizeCompare } from './SizeCompare'
+import { SizeStage } from './SizeStage'
 import { Title } from './Title'
 
 interface Props {
@@ -72,13 +72,13 @@ export function EpisodeSheet({ episode: e, onClosed }: Props) {
           />
         )}
 
-        <Lines items={e.pros} />
-
         {size && (
           <Section title="500원 동전 옆에 두면">
-            <SizeCompare size={size} />
+            <SizeStage episode={e} size={size} />
           </Section>
         )}
+
+        <Lines items={e.pros} />
 
         <Section title="상세 스펙">
           <dl className="grid grid-cols-2 gap-x-5">

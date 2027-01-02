@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m'
 import { MAX_COMPARE, type Episode } from '../data'
 
 interface Props {
@@ -9,10 +10,14 @@ interface Props {
 export function CompareBar({ episodes, onClear, onCompare }: Props) {
   const ready = episodes.length >= 2
   return (
-    <div
+    <m.div
       role="region"
       aria-label="비교함"
-      className="fixed inset-x-0 bottom-(--notice-h) z-20 mx-auto flex h-(--compare-h) max-w-[480px] animate-swap items-center justify-between gap-2 bg-ink pr-2 pl-4 text-sm text-card lg:max-w-[960px]"
+      initial={{ y: '100%' }}
+      animate={{ y: 0 }}
+      exit={{ y: '100%' }}
+      transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+      className="fixed inset-x-0 bottom-(--notice-h) z-10 mx-auto flex h-(--compare-h) max-w-[480px] items-center justify-between gap-2 bg-ink pr-2 pl-4 text-sm text-card lg:max-w-[960px]"
     >
       <p aria-live="polite" className="min-w-0 truncate">
         {ready ? episodes.map((e) => e.keyword).join(', ') : `${episodes[0].keyword} 담음, 하나 더 고르면 비교`}
@@ -32,6 +37,6 @@ export function CompareBar({ episodes, onClear, onCompare }: Props) {
           </button>
         )}
       </div>
-    </div>
+    </m.div>
   )
 }

@@ -31,6 +31,8 @@ export const site: SiteData = raw
 export const DISCLOSURE = '이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다'
 export const PRICE_NOTE = '가격과 재고는 링크 이동 시점에 따라 달라질 수 있습니다'
 
+export const MODEL_NOTE = '실물 사진이 아니라 실제 치수로 만든 크기 모형'
+export const COIN_LABEL = '500원 동전'
 export const MAX_COMPARE = 3
 
 export const imageUrl = (path: string) => import.meta.env.BASE_URL + path.replace(/^\/+/, '')

@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useEffect, useRef, useState } from 'react'
 import { CompareBar } from './components/CompareBar'
 import { CompareSheet } from './components/CompareSheet'
@@ -24,7 +26,6 @@ const deepLink = resolveDeepLink(window.location.search)
 export default function App() {
   const [filter, setFilter] = useState(ALL)
   const [active, setActive] = useState<Episode | null>(deepLink.episode ?? null)
-  const [filtered, setFiltered] = useState(false)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('note')
   const [compared, setCompared] = useState<Episode[]>([])
@@ -48,7 +49,6 @@ export default function App() {
 
   const changeFilter = (label: string) => {
     setFilter(label)
-    setFiltered(true)
     // 목록 중간에서 필터를 바꾸면 새 목록의 처음으로
     const main = mainRef.current
     if (main && main.getBoundingClientRect().top < 0) main.scrollIntoView()
@@ -69,19 +69,31 @@ export default function App() {
               ‘{deepLink.missed}’ 노트는 아직 없음 · 올라온 것부터 보기
             </p>
           )}
-          <div key={filter} className={`min-h-[50svh] px-4 pt-3 lg:px-0 lg:pt-6 ${filtered ? 'animate-swap' : ''}`}>
+          <div className="min-h-[50svh] px-4 pt-3 lg:px-0 lg:pt-6">
             {visible.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
-                {visible.map((e) => (
-                  <EpisodeCard
-                    key={e.slug}
-                    episode={e}
-                    onOpen={() => setActive(e)}
-                    compared={compared.includes(e)}
-                    compareFull={compared.length >= MAX_COMPARE}
-                    onCompare={() => toggleCompare(e)}
-                  />
-                ))}
+                {/* 필터·정렬·검색이 바뀌면 카드가 제자리를 찾아 미끄러짐 */}
+                <AnimatePresence initial={false} mode="popLayout">
+                  {visible.map((e) => (
+                    <m.div
+                      key={e.slug}
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 40, opacity: { duration: 0.18 } }}
+                      className="flex"
+                    >
+                      <EpisodeCard
+                        episode={e}
+                        onOpen={() => setActive(e)}
+                        compared={compared.includes(e)}
+                        compareFull={compared.length >= MAX_COMPARE}
+                        onCompare={() => toggleCompare(e)}
+                      />
+                    </m.div>
+                  ))}
+                </AnimatePresence>
                 {/* 모바일 2열에서 마지막 칸이 비면 팔로우 안내로 채움 */}
                 {!searching && visible.length % 2 === 1 && (
                   <p className="self-end px-2 pb-1 font-serif text-[1.0625rem] leading-[1.4] tracking-title lg:hidden">
@@ -130,6 +142,7 @@ export default function App() {
         </main>
         <footer className="px-4 py-6 text-xs leading-relaxed tracking-small text-muted lg:px-0">
           <p>{PRICE_NOTE}</p>
+          <p>사진이 없는 시계는 실제 치수로 만든 모형으로 보여줌</p>
         </footer>
       </div>
 
@@ -140,9 +153,11 @@ export default function App() {
         <p className="text-center text-xs leading-[1.125rem] tracking-small text-balance">{DISCLOSURE}</p>
       </aside>
 
-      {compared.length > 0 && (
-        <CompareBar episodes={compared} onClear={() => setCompared([])} onCompare={() => setComparing(true)} />
-      )}
+      <AnimatePresence>
+        {compared.length > 0 && (
+          <CompareBar episodes={compared} onClear={() => setCompared([])} onCompare={() => setComparing(true)} />
+        )}
+      </AnimatePresence>
       {comparing && (
         <CompareSheet
           episodes={compared}
