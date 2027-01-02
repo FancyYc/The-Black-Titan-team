@@ -23,6 +23,7 @@ interface SiteData {
   siteUrl: string
   priceRanges: { label: string; emptyText?: string }[]
   checklist: string[]
+  faq: { q: string; a: string }[]
   episodes: Episode[]
 }
 
@@ -56,7 +57,12 @@ const normalize = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g
 /** 화면 검색: 띄어쓴 단어가 모두 들어간 노트만 */
 export function searchEpisodes(query: string): Episode[] {
   // 한글을 조합하는 도중의 낱자(ㅋ, ㅔ)는 빼고 찾아 결과가 깜빡이지 않게 함
-  const words = query.normalize('NFC').replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').split(/\s+/).map(normalize).filter(Boolean)
+  const words = query
+    .normalize('NFC')
+    .replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '')
+    .split(/\s+/)
+    .map(normalize)
+    .filter(Boolean)
   return site.episodes.filter((e) => {
     const text = normalize([e.keyword, e.title, e.slug, e.priceLabel, ...e.specs.map((s) => s.value)].join(' '))
     return words.every((w) => text.includes(w))

@@ -7,6 +7,7 @@ const CLOSE_MS = 240
 interface Props {
   labelledBy: string
   header: ReactNode
+  actions?: ReactNode
   footer: ReactNode
   children: ReactNode
   wide?: boolean
@@ -14,7 +15,7 @@ interface Props {
 }
 
 /** 네이티브 dialog 기반 하단 시트: 포커스와 ESC 는 브라우저가, 끌어내리기는 Motion 이 처리 */
-export function BottomSheet({ labelledBy, header, footer, children, wide, onClosed }: Props) {
+export function BottomSheet({ labelledBy, header, actions, footer, children, wide, onClosed }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const dragControls = useDragControls()
   const [closing, setClosing] = useState(false)
@@ -63,16 +64,21 @@ export function BottomSheet({ labelledBy, header, footer, children, wide, onClos
         className="relative flex touch-none items-start justify-between gap-3 border-b border-line pt-5 pb-3.5 pl-5 select-none"
       >
         <span aria-hidden="true" className="absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 bg-line" />
-        <div>{header}</div>
-        <button
-          type="button"
-          onClick={close}
-          className="-mt-2 mr-2 min-h-11 min-w-11 shrink-0 cursor-pointer px-3 text-sm text-muted -outline-offset-2 hover:text-ink"
-        >
-          닫기
-        </button>
+        <div className="min-w-0">{header}</div>
+        <div className="-mt-2 mr-2 flex shrink-0">
+          {actions}
+          <button
+            type="button"
+            onClick={close}
+            className="min-h-11 min-w-11 cursor-pointer px-3 text-sm text-muted -outline-offset-2 hover:text-ink"
+          >
+            닫기
+          </button>
+        </div>
       </header>
-      <div className="min-h-0 grow overflow-y-auto overscroll-contain px-5 py-5 text-[0.9375rem] leading-relaxed">{children}</div>
+      <div data-scroller className="min-h-0 grow overflow-y-auto overscroll-contain px-5 py-5 text-[0.9375rem] leading-relaxed">
+        {children}
+      </div>
       <footer className="border-t border-line px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</footer>
     </m.dialog>
   )

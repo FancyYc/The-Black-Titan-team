@@ -43,7 +43,13 @@ export function Toolbar({ query, onQuery, sort, onSort }: Props) {
             </option>
           ))}
         </select>
-        <svg viewBox="0 0 10 6" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-1 w-2.5 -translate-y-1/2" fill="none" stroke="currentColor">
+        <svg
+          viewBox="0 0 10 6"
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-1 w-2.5 -translate-y-1/2"
+          fill="none"
+          stroke="currentColor"
+        >
           <path d="m1 1 4 4 4-4" />
         </svg>
       </div>

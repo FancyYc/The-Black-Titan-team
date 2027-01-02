@@ -1,20 +1,27 @@
 import { useState } from 'react'
 import { epId, imageUrl, type Episode } from '../data'
 import { readSize } from '../size'
+import { HeartIcon } from './HeartIcon'
 import { Title } from './Title'
 import { WatchCanvas } from './WatchCanvas'
 
 interface Props {
   episode: Episode
+  /** 대표 상품: 모바일은 두 칸 폭, 데스크톱은 왼쪽에 크게 */
+  featured: boolean
+  liked: boolean
+  onLike: () => void
   onOpen: () => void
   compared: boolean
   compareFull: boolean
   onCompare: () => void
 }
 
-export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompare }: Props) {
+export function EpisodeCard({ episode: e, featured, liked, onLike, onOpen, compared, compareFull, onCompare }: Props) {
   const [photo, setPhoto] = useState<'loading' | 'ok' | 'none'>(e.image ? 'loading' : 'none')
   const loaded = photo === 'ok'
+  // 프레임 세로에 담기는 실제 길이(mm): 일반 카드끼리는 같은 축척
+  const heightMm = featured ? 62 : 80
   const size = readSize(e)
   const [amount, unit] = e.priceLabel.split(' ')
 
@@ -24,19 +31,22 @@ export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompa
       className="group relative flex w-full scroll-mt-14 flex-col overflow-hidden rounded-[2px] bg-card has-[h2_:focus-visible]:outline-2 has-[h2_:focus-visible]:outline-offset-2 has-[h2_:focus-visible]:outline-ink"
     >
       {/* 사진이 없을 때는 매트한 프레임에 실측 비율의 윤곽, 그 위에 3D 모형이 얹힘 */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-matte [container-type:inline-size]">
+      <div
+        className={`relative overflow-hidden bg-matte [container-type:size] ${featured ? 'aspect-[8/5] lg:aspect-auto lg:grow' : 'aspect-[4/5] lg:aspect-[8/7]'}`}
+      >
         {size && !loaded && (
           <div
             aria-hidden="true"
-            className="absolute top-[46%] left-1/2 -translate-1/2 bg-matte-raised [--mm:calc(100cqw/62)]"
+            className="absolute top-[46%] left-1/2 -translate-1/2 bg-matte-raised "
             style={{
+              ['--mm' as string]: `calc(100cqh / ${heightMm})`,
               width: `calc(var(--mm) * ${size.width})`,
               height: `calc(var(--mm) * ${size.height})`,
               borderRadius: size.round ? '50%' : 'calc(var(--mm) * 5)',
             }}
           />
         )}
-        {size && photo === 'none' && <WatchCanvas episode={e} />}
+        {size && photo === 'none' && <WatchCanvas episode={e} heightMm={heightMm} />}
         {e.image && photo !== 'none' && (
           <img
             src={imageUrl(e.image)}
@@ -57,8 +67,10 @@ export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompa
         </p>
       </div>
 
-      <div className="flex grow flex-col px-2 pt-1.5">
-        <h2 className="font-serif text-[1.0625rem] leading-[1.35] tracking-title text-pretty lg:text-xl">
+      <div className={`flex flex-col px-2 pt-1.5 ${featured ? '' : 'grow'}`}>
+        <h2
+          className={`font-serif leading-[1.35] tracking-title text-pretty ${featured ? 'text-[1.375rem] lg:text-[1.875rem]' : 'text-[1.0625rem] lg:text-xl'}`}
+        >
           {/* 버튼의 가상 요소가 카드 전체를 덮어 어디를 눌러도 열림 */}
           <button
             type="button"
@@ -70,7 +82,10 @@ export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompa
           </button>
         </h2>
         <div className="mt-auto flex items-center justify-between text-xs tracking-small text-muted">
-          <span aria-hidden="true" className="underline decoration-line underline-offset-4 group-hover:text-ink group-hover:decoration-ink">
+          <span
+            aria-hidden="true"
+            className="underline decoration-line underline-offset-4 group-hover:text-ink group-hover:decoration-ink"
+          >
             보기
           </span>
           {/* 카드 전체를 덮는 버튼보다 위에 두어 따로 눌리게 함 */}
@@ -93,6 +108,17 @@ export function EpisodeCard({ episode: e, onOpen, compared, compareFull, onCompa
           </button>
         </div>
       </div>
+      <button
+        type="button"
+        aria-pressed={liked}
+        aria-label={`${e.keyword} 찜하기`}
+        onClick={onLike}
+        className="absolute top-0 right-0 z-1 grid size-11 cursor-pointer place-items-start justify-items-end -outline-offset-4 outline-card"
+      >
+        <span className="grid size-8 place-items-center rounded-bl-[2px] bg-card">
+          <HeartIcon filled={liked} className="w-4" />
+        </span>
+      </button>
     </article>
   )
 }

@@ -24,7 +24,11 @@ export function CompareBar({ episodes, onClear, onCompare }: Props) {
         {episodes.length === MAX_COMPARE && <span className="sr-only"> 최대 {MAX_COMPARE}개까지 담음</span>}
       </p>
       <div className="flex shrink-0 items-center">
-        <button type="button" onClick={onClear} className="min-h-11 cursor-pointer px-3 text-card/70 -outline-offset-2 outline-card hover:text-card">
+        <button
+          type="button"
+          onClick={onClear}
+          className="min-h-11 cursor-pointer px-3 text-card/70 -outline-offset-2 outline-card hover:text-card"
+        >
           비우기
         </button>
         {ready && (

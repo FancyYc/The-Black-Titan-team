@@ -158,7 +158,14 @@ function digitalWatch(size: CaseSize, thickness: number, lug: number): WatchMode
   const object = new Group()
   const { width: w, height: hgt } = size
   const h = thickness / 2
-  add(object, new RoundedBoxGeometry(w, hgt, thickness * 0.8, 6, Math.min(3.2, thickness * 0.36)), plaster, 0, 0, -thickness * 0.1)
+  add(
+    object,
+    new RoundedBoxGeometry(w, hgt, thickness * 0.8, 6, Math.min(3.2, thickness * 0.36)),
+    plaster,
+    0,
+    0,
+    -thickness * 0.1,
+  )
   add(object, new RoundedBoxGeometry(w * 0.84, hgt * 0.78, thickness * 0.5, 5, 1.6), plaster, 0, 0, h - thickness * 0.25)
 
   const canvas = document.createElement('canvas')

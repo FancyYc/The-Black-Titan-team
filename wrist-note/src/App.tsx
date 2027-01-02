@@ -7,6 +7,7 @@ import { EpisodeCard } from './components/EpisodeCard'
 import { EpisodeSheet } from './components/EpisodeSheet'
 import { Header, INSTAGRAM_URL } from './components/Header'
 import { PriceFilter } from './components/PriceFilter'
+import { StoreGuide } from './components/StoreGuide'
 import { Toolbar } from './components/Toolbar'
 import {
   DISCLOSURE,
@@ -19,6 +20,7 @@ import {
   type Episode,
   type SortKey,
 } from './data'
+import { useLikes } from './useLikes'
 
 const ALL = '전체'
 const deepLink = resolveDeepLink(window.location.search)
@@ -30,6 +32,8 @@ export default function App() {
   const [sort, setSort] = useState<SortKey>('note')
   const [compared, setCompared] = useState<Episode[]>([])
   const [comparing, setComparing] = useState(false)
+  const [onlyLiked, setOnlyLiked] = useState(false)
+  const { likes, toggle: toggleLike } = useLikes()
   const mainRef = useRef<HTMLElement>(null)
 
   // 시트를 닫았을 때 해당 카드가 보이도록 미리 이동
@@ -38,13 +42,16 @@ export default function App() {
   }, [])
 
   const inRange = (label: string) => (e: Episode) => label === ALL || e.priceRange === label
-  const found = searchEpisodes(query)
+  const found = searchEpisodes(query).filter((e) => !onlyLiked || likes.includes(e.slug))
   const options = [ALL, ...site.priceRanges.map((r) => r.label)].map((label) => ({
     label,
     count: found.filter(inRange(label)).length,
   }))
   const visible = found.filter(inRange(filter)).sort(SORTS[sort].compare)
   const searching = query.trim() !== ''
+  // 아무것도 고르지 않은 첫 진열에서만 맨 앞 시계를 대표로 크게 보여줌
+  const storefront = filter === ALL && sort === 'note' && !searching && !onlyLiked
+  const mobileCells = visible.length + (storefront ? 1 : 0)
   const emptyText = site.priceRanges.find((r) => r.label === filter)?.emptyText ?? '곧 올라올 노트'
 
   const changeFilter = (label: string) => {
@@ -60,32 +67,40 @@ export default function App() {
   return (
     <>
       <div className={`mx-auto max-w-[480px] lg:max-w-[960px] ${compared.length ? 'pb-(--compare-h)' : ''}`}>
-        <Header />
+        <Header
+          likeCount={likes.filter((slug) => site.episodes.some((e) => e.slug === slug)).length}
+          onlyLiked={onlyLiked}
+          onToggleLiked={() => {
+            setOnlyLiked(!onlyLiked)
+            changeFilter(ALL)
+          }}
+        />
         <Toolbar query={query} onQuery={setQuery} sort={sort} onSort={setSort} />
         <main ref={mainRef}>
           <PriceFilter options={options} value={filter} onChange={changeFilter} />
           {deepLink.missed && (
-            <p className="px-4 pt-4 text-sm text-muted lg:px-0">
-              ‘{deepLink.missed}’ 노트는 아직 없음 · 올라온 것부터 보기
-            </p>
+            <p className="px-4 pt-4 text-sm text-muted lg:px-0">‘{deepLink.missed}’ 노트는 아직 없음 · 올라온 것부터 보기</p>
           )}
-          <div className="min-h-[50svh] px-4 pt-3 lg:px-0 lg:pt-6">
+          <div className="min-h-[40svh] px-4 pt-3 lg:px-0 lg:pt-6">
             {visible.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
                 {/* 필터·정렬·검색이 바뀌면 카드가 제자리를 찾아 미끄러짐 */}
                 <AnimatePresence initial={false} mode="popLayout">
-                  {visible.map((e) => (
+                  {visible.map((e, i) => (
                     <m.div
                       key={e.slug}
-                      layout
+                      layout="position"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 420, damping: 40, opacity: { duration: 0.18 } }}
-                      className="flex"
+                      className={`flex ${storefront && i === 0 ? 'col-span-2 lg:row-span-2' : ''}`}
                     >
                       <EpisodeCard
                         episode={e}
+                        featured={storefront && i === 0}
+                        liked={likes.includes(e.slug)}
+                        onLike={() => toggleLike(e.slug)}
                         onOpen={() => setActive(e)}
                         compared={compared.includes(e)}
                         compareFull={compared.length >= MAX_COMPARE}
@@ -95,7 +110,7 @@ export default function App() {
                   ))}
                 </AnimatePresence>
                 {/* 모바일 2열에서 마지막 칸이 비면 팔로우 안내로 채움 */}
-                {!searching && visible.length % 2 === 1 && (
+                {!searching && !onlyLiked && mobileCells % 2 === 1 && (
                   <p className="self-end px-2 pb-1 font-serif text-[1.0625rem] leading-[1.4] tracking-title lg:hidden">
                     곧 올라올 노트
                     <a
@@ -109,6 +124,17 @@ export default function App() {
                   </p>
                 )}
               </div>
+            ) : onlyLiked && likes.length === 0 ? (
+              <p className="py-20 text-center font-serif text-lg leading-relaxed tracking-title">
+                아직 찜한 시계가 없음
+                <button
+                  type="button"
+                  onClick={() => setOnlyLiked(false)}
+                  className="mx-auto mt-1 block min-h-11 cursor-pointer px-3 font-sans text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
+                >
+                  전체 시계 보기
+                </button>
+              </p>
             ) : searching ? (
               <div className="py-16 text-center">
                 <p className="font-serif text-lg leading-relaxed tracking-title">
@@ -119,6 +145,7 @@ export default function App() {
                   onClick={() => {
                     setQuery('')
                     setFilter(ALL)
+                    setOnlyLiked(false)
                   }}
                   className="mt-1 min-h-11 cursor-pointer px-3 text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
                 >
@@ -140,6 +167,7 @@ export default function App() {
             )}
           </div>
         </main>
+        <StoreGuide />
         <footer className="px-4 py-6 text-xs leading-relaxed tracking-small text-muted lg:px-0">
           <p>{PRICE_NOTE}</p>
           <p>사진이 없는 시계는 실제 치수로 만든 모형으로 보여줌</p>
@@ -168,7 +196,15 @@ export default function App() {
           }}
         />
       )}
-      {active && <EpisodeSheet key={active.slug} episode={active} onClosed={() => setActive(null)} />}
+      {active && (
+        <EpisodeSheet
+          key={active.slug}
+          episode={active}
+          liked={likes.includes(active.slug)}
+          onLike={() => toggleLike(active.slug)}
+          onClosed={() => setActive(null)}
+        />
+      )}
     </>
   )
 }

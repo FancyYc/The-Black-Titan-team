@@ -25,7 +25,7 @@ interface View {
   root: Group
   spin: Group[]
   model: WatchModel
-  widthMm: number
+  heightMm: number
   floor: number
   pose: Pose
   target: (rect: DOMRect) => Pose
@@ -87,28 +87,32 @@ function tick() {
     const dx = goal.x - v.pose.x
     const dy = goal.y - v.pose.y
     const settled = Math.abs(dx) + Math.abs(dy) < 0.002
+    if (pixelSize(v.canvas)[0] !== v.canvas.width || pixelSize(v.canvas)[1] !== v.canvas.height) v.drawn = false
     if (settled && v.drawn) continue
     const ease = calm.matches || settled ? 1 : 0.11
     v.pose.x += dx * ease
     v.pose.y += dy * ease
-    draw(v, rect)
+    draw(v)
     moving = true
   }
   if (moving) wake()
 }
 
-function draw(v: View, rect: DOMRect) {
-  // 확대 애니메이션 중에도 흔들리지 않도록 레이아웃 크기를 기준으로 함
+/** 확대 애니메이션 중에도 흔들리지 않도록 화면 좌표가 아니라 레이아웃 크기를 기준으로 함 */
+function pixelSize(canvas: HTMLCanvasElement) {
   const ratio = Math.min(devicePixelRatio, 2)
-  const w = Math.round((v.canvas.offsetWidth || rect.width) * ratio)
-  const h = Math.round((v.canvas.offsetHeight || rect.height) * ratio)
+  return [Math.round(canvas.offsetWidth * ratio), Math.round(canvas.offsetHeight * ratio)]
+}
+
+function draw(v: View) {
+  const [w, h] = pixelSize(v.canvas)
   if (v.canvas.width !== w || v.canvas.height !== h) {
     v.canvas.width = w
     v.canvas.height = h
   }
   renderer.setSize(w, h, false)
   camera.aspect = w / h
-  camera.position.z = (v.widthMm / camera.aspect / 2) / Math.tan((FOV * Math.PI) / 360)
+  camera.position.z = v.heightMm / 2 / Math.tan((FOV * Math.PI) / 360)
   camera.updateProjectionMatrix()
   floor.position.z = v.floor
   for (const g of v.spin) g.rotation.set(v.pose.x, v.pose.y, 0)
@@ -147,7 +151,7 @@ function modelFor(e: Episode, size: CaseSize) {
 }
 
 /** 카드: 스크롤 위치와 커서를 따라 기울어짐 */
-export function mountCard(canvas: HTMLCanvasElement, e: Episode, onFirstFrame: () => void) {
+export function mountCard(canvas: HTMLCanvasElement, e: Episode, heightMm: number, onFirstFrame: () => void) {
   const size = readSize(e)
   if (!size) return () => {}
   const model = modelFor(e, size)
@@ -157,7 +161,7 @@ export function mountCard(canvas: HTMLCanvasElement, e: Episode, onFirstFrame: (
     root: new Group().add(spin),
     spin: [spin],
     model,
-    widthMm: 64,
+    heightMm,
     floor: -26,
     pose: { x: REST.x - 0.5, y: REST.y - 1.1 },
     target(rect) {
@@ -187,7 +191,7 @@ export function mountStage(canvas: HTMLCanvasElement, e: Episode, pose: Pose, on
     root: new Group().add(watch, coin),
     spin: [watch, coin],
     model,
-    widthMm: 98,
+    heightMm: 65,
     floor: -46,
     pose: { x: pose.x, y: pose.y - 0.9 },
     target: () => pose,
